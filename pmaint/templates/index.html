@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Predictive Maintenance Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Predictive Maintenance</h1>
+    <div class="hdr-meta">
+      <span id="conn" class="pill">connecting...</span>
+      <span>Alert threshold: <b id="thr">-</b></span>
+      <span>Tick: <b id="tick">-</b></span>
+    </div>
+  </header>
+
+  <section id="cards" class="cards"></section>
+
+  <section class="panel">
+    <h2>Failure probability (next 24 h) &mdash; <span id="sel-name">-</span></h2>
+    <div class="chart-box tall"><canvas id="chart-prob"></canvas></div>
+  </section>
+
+  <section class="panel">
+    <h2>Live sensors &mdash; <span id="sel-name2">-</span></h2>
+    <div class="sensor-grid">
+      {% for s in sensors %}
+      <div class="chart-box"><div class="chart-title">{{ s }} ({{ units[s] }})</div><canvas id="chart-{{ s }}"></canvas></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Alerts</h2>
+    <table id="alerts">
+      <thead><tr><th>Time</th><th>Machine</th><th>Probability</th><th>Main drivers</th><th>Delivery</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p id="no-alerts" class="muted">No alerts yet. Use <b>Inject fault</b> on a machine to see one.</p>
+  </section>
+
+  <script>window.SENSORS = {{ sensors|tojson }}; window.UNITS = {{ units|tojson }};</script>
+  <script src="{{ url_for('static', filename='chart.umd.js') }}"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

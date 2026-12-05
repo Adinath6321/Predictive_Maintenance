@@ -1,0 +1,28 @@
+services:
+  app:                       # stream simulator + model serving + dashboard + alerting
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      ALERT_THRESHOLD: ${ALERT_THRESHOLD:-0.7}
+      TICK_SECONDS: ${TICK_SECONDS:-1.0}
+      N_MACHINES: ${N_MACHINES:-3}
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-http://webhook-sink:9000/alert}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      ALERT_EMAIL_FROM: ${ALERT_EMAIL_FROM:-}
+      ALERT_EMAIL_TO: ${ALERT_EMAIL_TO:-}
+    volumes:
+      - ./logs:/app/logs
+    depends_on:
+      - webhook-sink
+    restart: unless-stopped
+
+  webhook-sink:              # local stand-in for Slack/Teams/etc. so alerts are visible
+    build: .
+    command: ["python", "tools/webhook_sink.py", "9000"]
+    volumes:
+      - ./logs:/app/logs
+    restart: unless-stopped
